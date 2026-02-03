@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ストレス解消ターゲット</title>
+
+  <!-- ここに CodePen の CSS をコピペ -->
+  <style>
+    body {
+      font-family: "Hiragino Sans", sans-serif;
+      background: #f2f4f8;
+    }
+    .app {
+      max-width: 420px;
+      margin: auto;
+      text-align: center;
+    }
+    .controls label {
+      display: block;
+      margin: 6px 0;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 16px;
+      margin: 5px;
+    }
+    canvas {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      margin-top: 15px;
+    }
+    .hp {
+      font-size: 20px;
+      margin: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ここに CodePen の HTML をコピペ -->
+  <div class="app">
+    <h1>ストレス解消ターゲット</h1>
+
+    <div class="controls">
+      <label>性別
+        <select id="gender">
+          <option value="male">男性</option>
+          <option value="female">女性</option>
+        </select>
+      </label>
+
+      <label>髪型
+        <select id="hairStyle">
+          <option value="short">ショート</option>
+          <option value="long">ロング</option>
+        </select>
+      </label>
+
+      <label>髪の色
+        <select id="hairColor">
+          <option value="black">黒</option>
+          <option value="brown">茶</option>
+        </select>
+      </label>
+
+      <label>眼鏡
+        <select id="glasses">
+          <option value="no">なし</option>
+          <option value="yes">あり</option>
+        </select>
+      </label>
+
+      <label>髭
+        <select id="beard">
+          <option value="no">なし</option>
+          <option value="yes">あり</option>
+        </select>
+      </label>
+
+      <button onclick="createEnemy()">相手を生成</button>
+    </div>
+
+    <canvas id="enemyCanvas" width="300" height="360"></canvas>
+    <div class="hp">HP: <span id="hp">20</span></div>
+  </div>
+
+  <!-- ここに CodePen の JavaScript をコピペ -->
+  <script>
+    const canvas = document.getElementById("enemyCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let enemyHP = 20;
+    let shakeX = 0;
+    let shakeY = 0;
+
+    function val(id) {
+      return document.getElementById(id).value;
+    }
+
+    function createEnemy() {
+      enemyHP = 20;
+      document.getElementById("hp").textContent = enemyHP;
+      drawEnemy();
+    }
+
+    function drawEnemy() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const gender = val("gender");
+      const hairStyle = val("hairStyle");
+      const hairColor = val("hairColor");
+      const glasses = val("glasses");
+      const beard = val("beard");
+
+      const cx = canvas.width / 2 + shakeX;
+      const cy = 170 + shakeY;
+
+      let mood = "normal";
+      if (enemyHP <= 10) mood = "angry";
+      if (enemyHP <= 5) mood = "furious";
+      if (enemyHP <= 0) mood = "dead";
+
+      if (mood === "dead") {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.PI / 2);
+        ctx.translate(-cx, -cy);
+      }
+
+      ctx.fillStyle = "#ffddb8";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 70, 78, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = hairColor === "black" ? "#222" : "#6b4f2a";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 40, 78, 70, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      if (hairStyle === "short") {
+        ctx.fillRect(cx - 60, cy - 95, 120, 35);
+      } else {
+        ctx.fillRect(cx - 70, cy - 95, 140, 60);
+      }
+
+      const eyeY = cy - 10;
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.ellipse(cx - 22, eyeY, 14, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 22, eyeY, 14, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#000";
+      let pupilOffset = 0;
+      if (mood === "angry") pupilOffset = -2;
+      if (mood === "furious") pupilOffset = -4;
+      ctx.beginPath();
+      ctx.arc(cx - 22, eyeY + pupilOffset, 5, 0, Math.PI * 2);
+      ctx.arc(cx + 22, eyeY + pupilOffset, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#444";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (mood === "normal") {
+        ctx.moveTo(cx - 18, cy + 25);
+        ctx.lineTo(cx + 18, cy + 25);
+      } else {
+        ctx.arc(cx, cy + 30, 18, Math.PI, 0);
+      }
+      ctx.stroke();
+
+      if (glasses === "yes") {
+        ctx.strokeRect(cx - 45, eyeY - 12, 26, 20);
+        ctx.strokeRect(cx + 19, eyeY - 12, 26, 20);
+        ctx.beginPath();
+        ctx.moveTo(cx - 19, eyeY);
+        ctx.lineTo(cx + 19, eyeY);
+        ctx.stroke();
+      }
+
+      if (beard === "yes") {
+        ctx.fillStyle = "#555";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 38, 26, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#777";
+      ctx.font = "16px sans-serif";
+      ctx.fillText(gender === "male" ? "♂" : "♀", cx - 6, cy + 95);
+
+      if (mood === "dead") ctx.restore();
+    }
+
+    function attack(power) {
+      if (enemyHP <= 0) return;
+
+      enemyHP -= power;
+      if (enemyHP < 0) enemyHP = 0;
+      document.getElementById("hp").textContent = enemyHP;
+
+      shakeX = Math.random() * 10 - 5;
+      shakeY = Math.random() * 10 - 5;
+      drawEnemy();
+      setTimeout(() => {
+        shakeX = 0;
+        shakeY = 0;
+        drawEnemy();
+      }, 120);
+
+      if (enemyHP === 0) {
+        setTimeout(() => alert("撃破完了"), 300);
+      }
+    }
+  </script>
+
+</body>
+</html>
